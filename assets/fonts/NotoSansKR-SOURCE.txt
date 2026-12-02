@@ -1,0 +1,7 @@
+Noto Sans KR variable font source:
+https://raw.githubusercontent.com/google/fonts/main/ofl/notosanskr/NotoSansKR%5Bwght%5D.ttf
+
+SIL Open Font License:
+https://raw.githubusercontent.com/google/fonts/main/ofl/notosanskr/OFL.txt
+
+This project includes a variable WOFF2 subset with Latin, punctuation, Hangul Jamo, compatibility Jamo, and all precomposed Hangul syllables (U+AC00–U+D7A3).

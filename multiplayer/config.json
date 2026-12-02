@@ -1,0 +1,5 @@
+{
+  "build": "pong-online-v3",
+  "signalingUrl": "",
+  "iceTransportPolicy": "all"
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 2,
+  "publicationOrigin": "https://yachtdice-vdx8ozjc.manus.game",
+  "title": "요트 다이스 온라인",
+  "description": "방 코드를 공유해 2–4명이 함께 주사위를 굴리고 점수를 겨루는 한국어 요트 다이스 게임.",
+  "defaultCaptions": {},
+  "assets": {
+    "og": {
+      "digest": "sha256:971617618f5544a7a8902d614cfa488a9810a4cf9efeea0148b6cd00b428f85f",
+      "path": "share/971617618f5544a7a8902d614cfa488a9810a4cf9efeea0148b6cd00b428f85f.png",
+      "mime": "image/png",
+      "width": 2560,
+      "height": 1440,
+      "sizeBytes": 4573190,
+      "sourcePath": "assets/share/og.png"
+    },
+    "favicon": {
+      "digest": "sha256:853ffee804f363fa54526cabc06f2cbb1ae3e675b19905810aefc8ad7f40fe44",
+      "path": "share/853ffee804f363fa54526cabc06f2cbb1ae3e675b19905810aefc8ad7f40fe44.png",
+      "mime": "image/png",
+      "width": 128,
+      "height": 128,
+      "sizeBytes": 1201,
+      "sourcePath": "assets/share/favicon.png"
+    }
+  }
+}
