@@ -49,6 +49,9 @@ func _ready() -> void:
 	_build_scene()
 	_show_lobby()
 
+func _process(delta: float) -> void:
+	_connection.poll(delta)
+
 func _build_scene() -> void:
 	var backdrop := TextureRect.new()
 	backdrop.texture = load("res://assets/game/tabletop-bg.png")
