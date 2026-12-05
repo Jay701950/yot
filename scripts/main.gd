@@ -7,8 +7,8 @@ const DieButton := preload("res://scripts/ui/yacht_die.gd")
 
 const CATEGORY_LABELS := {
 	"ones": "1의 합", "twos": "2의 합", "threes": "3의 합", "fours": "4의 합", "fives": "5의 합", "sixes": "6의 합",
-	"three_kind": "쓰리 오브 어 카인드", "four_kind": "포 오브 어 카인드", "full_house": "풀하우스",
-	"small_straight": "스몰 스트레이트", "large_straight": "라지 스트레이트", "yacht": "요트 (5개 같은 눈)", "chance": "찬스",
+		"three_kind": "같은 눈 3개", "four_kind": "같은 눈 4개", "full_house": "풀하우스",
+		"small_straight": "스몰 스트레이트", "large_straight": "라지 스트레이트", "yacht": "요트", "chance": "찬스",
 }
 const CATEGORY_ORDER := ["ones", "twos", "threes", "fours", "fives", "sixes", "three_kind", "four_kind", "full_house", "small_straight", "large_straight", "yacht", "chance"]
 const COLORS := {"ink": Color("10231c"), "felt": Color("17382b"), "cream": Color("fff2d7"), "amber": Color("edb85e"), "mint": Color("8dd4a7"), "muted": Color("c5cbbf"), "red": Color("e17a70")}
@@ -26,6 +26,7 @@ var _rolling := false
 var _status := "서버에 연결할 준비가 됐어요."
 var _name_input: LineEdit
 var _room_input: LineEdit
+var _capacity_spin: SpinBox
 var _lobby: Control
 var _game_view: Control
 var _status_label: Label
@@ -75,9 +76,12 @@ func _build_lobby() -> void:
 	_lobby = Control.new()
 	_lobby.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_lobby)
-	var card := _panel(_lobby, Vector2(520, 560))
-	card.set_anchors_preset(Control.PRESET_CENTER)
-	card.position = Vector2(-260, -280)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_lobby.add_child(center)
+	var card := _panel(center, Vector2(520, 620))
+	card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	card.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var body := VBoxContainer.new()
 	body.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	body.offset_left = 32
@@ -110,6 +114,24 @@ func _build_lobby() -> void:
 	_room_input.add_theme_font_size_override("font_size", 24)
 	_style_input(_room_input)
 	body.add_child(_room_input)
+	var capacity_row := HBoxContainer.new()
+	capacity_row.add_theme_constant_override("separation", 8)
+	body.add_child(capacity_row)
+	var capacity_label := _label("최대 입장 인원", 14, COLORS.amber, FONT_BOLD)
+	capacity_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	capacity_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	capacity_row.add_child(capacity_label)
+	_capacity_spin = SpinBox.new()
+	_capacity_spin.min_value = 2
+	_capacity_spin.max_value = 15
+	_capacity_spin.step = 1
+	_capacity_spin.value = 4
+	_capacity_spin.custom_minimum_size = Vector2(112, 44)
+	_capacity_spin.add_theme_font_size_override("font_size", 18)
+	capacity_row.add_child(_capacity_spin)
+	var capacity_unit := _label("명", 14, COLORS.muted)
+	capacity_unit.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	capacity_row.add_child(capacity_unit)
 	var create := _button("새 방 만들기", _create_room, true)
 	body.add_child(create)
 	var join := _button("코드로 참가하기", _join_room, false)
@@ -147,11 +169,53 @@ func _build_game_view() -> void:
 	_turn_label = _label("연결 중…", 16, COLORS.muted)
 	_turn_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	layout.add_child(_turn_label)
+	var game_row := HBoxContainer.new()
+	game_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	game_row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	game_row.add_theme_constant_override("separation", 16)
+	layout.add_child(game_row)
+	var score_panel := _panel(game_row, Vector2(440, 0))
+	score_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var score_body := VBoxContainer.new()
+	score_body.add_theme_constant_override("separation", 8)
+	score_panel.add_child(score_body)
+	var score_header := HBoxContainer.new()
+	score_body.add_child(score_header)
+	score_header.add_child(_label("족보", 18, COLORS.cream, FONT_TITLE))
+	var hint := _label("점수 칸을 눌러 기록", 11, COLORS.muted)
+	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	score_header.add_child(hint)
+	var score_scroll := ScrollContainer.new()
+	score_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	score_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	score_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	score_body.add_child(score_scroll)
+	_score_grid = GridContainer.new()
+	_score_grid.columns = 5
+	_score_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_score_grid.add_theme_constant_override("h_separation", 4)
+	_score_grid.add_theme_constant_override("v_separation", 4)
+	score_scroll.add_child(_score_grid)
+	var play_area := VBoxContainer.new()
+	play_area.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	play_area.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	play_area.add_theme_constant_override("separation", 8)
+	game_row.add_child(play_area)
+	var player_scroll := ScrollContainer.new()
+	player_scroll.custom_minimum_size.y = 76
+	player_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	player_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	player_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	play_area.add_child(player_scroll)
 	_player_row = HBoxContainer.new()
 	_player_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	_player_row.add_theme_constant_override("separation", 10)
-	layout.add_child(_player_row)
-	var dice_panel := _panel(layout, Vector2.ZERO)
+	player_scroll.add_child(_player_row)
+	var dice_panel := _panel(play_area, Vector2.ZERO)
+	dice_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	dice_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var dice_body := VBoxContainer.new()
 	dice_body.add_theme_constant_override("separation", 8)
 	dice_panel.add_child(dice_body)
@@ -178,25 +242,9 @@ func _build_game_view() -> void:
 	_roll_count_label = _label("굴림 0 / 3", 15, COLORS.amber, FONT_BOLD)
 	_roll_count_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	controls.add_child(_roll_count_label)
-	var score_header := HBoxContainer.new()
-	layout.add_child(score_header)
-	score_header.add_child(_label("점수표", 21, COLORS.cream, FONT_TITLE))
-	var hint := _label("현재 차례에 점수 칸을 눌러 기록하세요.", 13, COLORS.muted)
-	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	score_header.add_child(hint)
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	layout.add_child(scroll)
-	_score_grid = GridContainer.new()
-	_score_grid.columns = 5
-	_score_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_score_grid.add_theme_constant_override("h_separation", 6)
-	_score_grid.add_theme_constant_override("v_separation", 4)
-	scroll.add_child(_score_grid)
 	_status_label = _label("", 13, COLORS.muted)
-	layout.add_child(_status_label)
+	_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	play_area.add_child(_status_label)
 
 func _panel(parent: Node, minimum: Vector2) -> PanelContainer:
 	var panel := PanelContainer.new()
@@ -310,7 +358,7 @@ func _connect_room(code: String) -> void:
 
 func _websocket_url(endpoint: String) -> String:
 	_resume_token = _load_resume_token(endpoint)
-	var url := endpoint + "?room=" + _room_code.uri_encode()
+	var url := endpoint + "?room=" + _room_code.uri_encode() + "&max_players=" + str(int(_capacity_spin.value))
 	if not _resume_token.is_empty():
 		url += "&resume=" + _resume_token.uri_encode()
 	return url
@@ -383,9 +431,11 @@ func _score(category: String) -> void:
 func _animate_roll(held: Array, result: Array) -> void:
 	_rolling = true
 	for index in 5:
+		var die := _dice[index] as DieButton
+		die.pivot_offset = die.size / 2.0
 		if not bool(held[index]):
-			(_dice[index] as DieButton).rotation = 0.0
-			(_dice[index] as DieButton).scale = Vector2.ONE
+			die.rotation = 0.0
+			die.scale = Vector2.ONE
 	var tween := create_tween().set_parallel(true)
 	for index in 5:
 		if not bool(held[index]):
@@ -467,11 +517,12 @@ func _update_dice() -> void:
 	var held: Array = _state.get("held", [false, false, false, false, false])
 	var active := str(_state.get("phase", "")) == "playing" and str(_state.get("current_turn", "")) == _role and int(_state.get("rolls_used", 0)) > 0 and int(_state.get("rolls_used", 0)) < 3
 	for index in 5:
-		(_dice[index] as DieButton).set_face(maxi(1, int(values[index])))
-		(_dice[index] as DieButton).set_held(bool(held[index]))
-		_dice[index].disabled = not active or _rolling
+			(_dice[index] as DieButton).set_face(maxi(1, int(values[index])))
+			(_dice[index] as DieButton).set_held(bool(held[index]))
+			_dice[index].disabled = not active or _rolling
 
 func _rebuild_scorecard(players: Array, phase: String, current: String, rolls: int) -> void:
+	_score_grid.columns = maxi(2, players.size() + 1)
 	for child in _score_grid.get_children():
 		_score_grid.remove_child(child)
 		child.queue_free()
@@ -487,7 +538,8 @@ func _rebuild_scorecard(players: Array, phase: String, current: String, rolls: i
 			elif str(player.get("id", "")) == _role and phase == "playing" and current == _role and rolls > 0:
 				var value: int = int(Rules.score_category(_state.get("dice", []), category))
 				var button := _button("%d점 기록" % value, _score.bind(category), false)
-				button.custom_minimum_size = Vector2(112, 30)
+				button.custom_minimum_size = Vector2(86, 28)
+				button.add_theme_font_size_override("font_size", 12)
 				button.disabled = _rolling
 				_score_grid.add_child(button)
 			else:
@@ -497,8 +549,10 @@ func _rebuild_scorecard(players: Array, phase: String, current: String, rolls: i
 		_add_cell("%d점" % int(player.get("total", 0)), true)
 
 func _add_cell(value: String, header: bool, highlight: bool = false) -> void:
-	var label := _label(value, 13 if not header else 14, COLORS.amber if header or highlight else COLORS.cream, FONT_BOLD if header else FONT_BODY)
-	label.custom_minimum_size = Vector2(112, 30)
+	var label := _label(value, 12 if not header else 12, COLORS.amber if header or highlight else COLORS.cream, FONT_BOLD if header else FONT_BODY)
+	label.custom_minimum_size = Vector2(86, 32)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.tooltip_text = value
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_score_grid.add_child(label)
@@ -508,9 +562,48 @@ func _copy_invite() -> void:
 		_status = "방 코드: %s" % _room_code
 		_render_state()
 		return
-	var script := "navigator.clipboard.writeText(location.origin + location.pathname + '?room=' + %s)" % JSON.stringify(_room_code)
-	JavaScriptBridge.eval(script, true)
-	_status = "초대 링크를 복사했어요."
+	var script := """
+(() => {
+	const invite = new URL(location.href);
+	invite.search = "";
+	invite.hash = "";
+	invite.searchParams.set("room", %s);
+	const text = invite.toString();
+	const fallback = () => {
+		const field = document.createElement("textarea");
+		field.value = text;
+		field.setAttribute("readonly", "");
+		field.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0;";
+		document.body.appendChild(field);
+		field.focus();
+		field.select();
+		let copied = false;
+		try { copied = document.execCommand("copy"); } catch (_) {}
+		field.remove();
+		return copied;
+	};
+	window.__yachtInviteCopyStatus = "pending";
+	if (navigator.clipboard && navigator.clipboard.writeText) {
+		navigator.clipboard.writeText(text).then(() => {
+			window.__yachtInviteCopyStatus = "success";
+		}).catch(() => {
+			window.__yachtInviteCopyStatus = fallback() ? "success" : "failure";
+		});
+	} else {
+		window.__yachtInviteCopyStatus = fallback() ? "success" : "failure";
+	}
+	return window.__yachtInviteCopyStatus;
+})()
+""" % JSON.stringify(_room_code)
+	var copy_status := str(JavaScriptBridge.eval(script, true))
+	_status = "초대 링크 복사를 확인하는 중…"
+	_render_state()
+	for _attempt in 20:
+		if copy_status != "pending":
+			break
+		await get_tree().create_timer(0.1).timeout
+		copy_status = str(JavaScriptBridge.eval("window.__yachtInviteCopyStatus || 'failure'", true))
+	_status = "초대 링크를 복사했어요." if copy_status == "success" else "복사하지 못했어요. 방 코드 %s를 직접 공유해 주세요." % _room_code
 	_render_state()
 
 func _leave_room() -> void:

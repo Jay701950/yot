@@ -2,7 +2,7 @@ class_name YachtProtocol
 extends RefCounted
 
 const BUILD := "yacht-dice-online-v1"
-const MAX_MESSAGE_BYTES := 4096
+const MAX_MESSAGE_BYTES := 16384
 const CATEGORIES := ["ones", "twos", "threes", "fours", "fives", "sixes", "three_kind", "four_kind", "full_house", "small_straight", "large_straight", "yacht", "chance"]
 
 static func valid_room(value: String) -> bool:
@@ -28,7 +28,7 @@ static func decode(text: String, room: String, last_seq: int) -> Dictionary:
 	if raw.get("type") == "error":
 		return raw if raw.get("code") is String else {}
 	if raw.get("type") == "welcome":
-		if raw.get("role") not in ["p1", "p2", "p3", "p4", "spectator"]:
+		if raw.get("role") not in ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10", "p11", "p12", "p13", "p14", "p15", "spectator"]:
 			return {}
 		if not raw.get("resume_token") is String or str(raw.resume_token).length() > 128:
 			return {}
@@ -37,7 +37,7 @@ static func decode(text: String, room: String, last_seq: int) -> Dictionary:
 		return {}
 	if raw.get("phase") not in ["waiting", "playing", "finished"]:
 		return {}
-	if not raw.get("players") is Array or raw.players.size() > 4:
+	if not raw.get("players") is Array or raw.players.size() > 15:
 		return {}
 	if not raw.get("dice") is Array or raw.dice.size() != 5 or not raw.get("held") is Array or raw.held.size() != 5:
 		return {}
@@ -49,7 +49,7 @@ static func decode(text: String, room: String, last_seq: int) -> Dictionary:
 	if raw.get("current_turn") is not String or raw.current_turn.length() > 8:
 		return {}
 	for player in raw.players:
-		if not player is Dictionary or player.get("id") not in ["p1", "p2", "p3", "p4"] or not player.get("scores") is Dictionary:
+		if not player is Dictionary or not _is_player_id(player.get("id")) or not player.get("scores") is Dictionary:
 			return {}
 		for category in player.scores:
 			var score: Variant = player.scores[category]
@@ -61,3 +61,10 @@ static func _is_integer(value: Variant) -> bool:
 	if typeof(value) == TYPE_INT:
 		return true
 	return typeof(value) == TYPE_FLOAT and is_finite(float(value)) and float(value) == floor(float(value))
+
+static func _is_player_id(value: Variant) -> bool:
+	if not value is String or not value.begins_with("p"):
+		return false
+	var seat_text := str(value).substr(1)
+	var seat := seat_text.to_int()
+	return seat >= 1 and seat <= 15 and str(seat) == seat_text

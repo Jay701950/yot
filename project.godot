@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="요트 다이스 온라인"
-config/description="방 코드로 2–4명이 함께하는 한국어 온라인 요트 다이스 게임."
+config/description="방 코드로 2–15명이 함께하는 한국어 온라인 요트 다이스 게임."
 config/icon="res://assets/share/favicon.png"
 config/version="1.0.0"
 run/main_scene="res://scenes/main.tscn"

@@ -19,7 +19,7 @@ const MAX_ROOMS = 128;
 const MAX_CLIENTS = 256;
 const MAX_SPECTATORS = 8;
 const MAX_BUFFERED_BYTES = 64 * 1024;
-const MAX_PACKET_BYTES = 4096;
+const MAX_PACKET_BYTES = 16 * 1024;
 const allowedOrigins = new Set((process.env.ALLOWED_ORIGINS || '').split(',').map(value => value.trim()).filter(Boolean));
 if (!Number.isInteger(PORT) || PORT < 0 || PORT > 65535) throw new Error('Invalid PORT');
 
@@ -42,8 +42,9 @@ function send(ws, payload) {
 }
 
 class Room {
-  constructor(code) {
+  constructor(code, maxPlayers = 4) {
     this.code = code;
+    this.maxPlayers = maxPlayers;
     this.createdAt = Date.now();
     this.lastActivity = Date.now();
     this.seq = 0;
@@ -68,7 +69,7 @@ class Room {
       if (player.socket && player.socket !== ws && player.socket.readyState === WebSocket.OPEN) player.socket.close(4001, 'seat resumed elsewhere');
       player.socket = ws;
       player.disconnectedAt = 0;
-    } else if (this.phase === 'waiting' && this.players.length < 4) {
+    } else if (this.phase === 'waiting' && this.players.length < this.maxPlayers) {
       const seat = this.players.length;
       player = { id: `p${seat + 1}`, name: `플레이어 ${seat + 1}`, token: token(), socket: ws, disconnectedAt: 0, scores: {} };
       this.players.push(player);
@@ -161,8 +162,8 @@ class Room {
   }
 }
 
-function roomFor(code) {
-  if (!rooms.has(code)) rooms.set(code, new Room(code));
+function roomFor(code, maxPlayers = 4) {
+  if (!rooms.has(code)) rooms.set(code, new Room(code, maxPlayers));
   return rooms.get(code);
 }
 
@@ -219,11 +220,13 @@ httpServer.on('upgrade', (request, socket, head) => {
   if (websocketServer.clients.size >= MAX_CLIENTS || (origin && !sameOrigin && !allowedOrigins.has(origin)) || url.pathname !== '/ws') { socket.destroy(); return; }
   const code = cleanRoomCode(url.searchParams.get('room'));
   if (!code || (!rooms.has(code) && rooms.size >= MAX_ROOMS)) { socket.destroy(); return; }
-  websocketServer.handleUpgrade(request, socket, head, ws => websocketServer.emit('connection', ws, code, url.searchParams.get('resume') || ''));
+  const requestedCapacity = Number(url.searchParams.get('max_players'));
+  const maxPlayers = Number.isInteger(requestedCapacity) && requestedCapacity >= 2 && requestedCapacity <= 15 ? requestedCapacity : 4;
+  websocketServer.handleUpgrade(request, socket, head, ws => websocketServer.emit('connection', ws, code, url.searchParams.get('resume') || '', maxPlayers));
 });
 
-websocketServer.on('connection', (ws, code, resumeToken) => {
-  const room = roomFor(code);
+websocketServer.on('connection', (ws, code, resumeToken, maxPlayers) => {
+  const room = roomFor(code, maxPlayers);
   ws.alive = true;
   ws.on('pong', () => { ws.alive = true; });
   let windowStarted = Date.now(); let messages = 0;

@@ -3,7 +3,7 @@
   "engineVersion": "4.7.2.stable.official.ed1daf0bf",
   "inputs": {
     "objectFormat": "sha1",
-    "tree": "7e4209b0c90c1d9848c2fa3b3ddac87fee371458",
+    "tree": "ed794dd10d833505886319defd36ca818f245b82",
     "entries": [
       {
         "path": ".gitignore",
@@ -27,7 +27,7 @@
         "path": "README-RENDER.md",
         "type": "file",
         "mode": "100644",
-        "object": "d449d92b7c06d810c65b80f0d1bb10be55045a1d"
+        "object": "7319348444aa393428eb2603087f8b99ea99f0ba"
       },
       {
         "path": "README.md",
@@ -432,7 +432,7 @@
         "path": "project.godot",
         "type": "file",
         "mode": "100644",
-        "object": "80060bedde11c787f98a984d34fd5fc88719cc3a"
+        "object": "1f43b997a1ed85cfb8b27e170e4e34a08078f663"
       },
       {
         "path": "render.yaml",
@@ -498,7 +498,7 @@
         "path": "scripts/main.gd",
         "type": "file",
         "mode": "100644",
-        "object": "2888f9bfc7ca1e3386dfaadec849a2c18c9dffe2"
+        "object": "ffc47e022fdb0a0dfdda9c4546bdb1bb8372933e"
       },
       {
         "path": "scripts/main.gd.uid",
@@ -600,7 +600,7 @@
         "path": "scripts/net/connection.gd",
         "type": "file",
         "mode": "100644",
-        "object": "dbe1fb8ac704432a911949e86c3dd2096aeb76a7"
+        "object": "86dde9975a4cb597fe0a52bbda33f91c06a514f2"
       },
       {
         "path": "scripts/net/connection.gd.uid",
@@ -612,7 +612,7 @@
         "path": "scripts/net/protocol.gd",
         "type": "file",
         "mode": "100644",
-        "object": "554fecea040fe39818e4a95ccd2039c82b9959ca"
+        "object": "265a129e0aac93adc97095e59ddce0b6924aaf71"
       },
       {
         "path": "scripts/net/protocol.gd.uid",
@@ -678,7 +678,7 @@
         "path": "server/authoritative_server.mjs",
         "type": "file",
         "mode": "100644",
-        "object": "74bb18ff5efbb63aed95a6e89a18e6ccf01fc700"
+        "object": "637f42f214e2e5e6b482fa3cfe08716a162567c1"
       },
       {
         "path": "server/e2e_clients.mjs",
@@ -708,7 +708,7 @@
         "path": "server/server.test.mjs",
         "type": "file",
         "mode": "100644",
-        "object": "a44d644e4149502b31414a1854f32e5632bb0c97"
+        "object": "6ea3b126fd90ae02dfc67510b2e6a772d08d625a"
       },
       {
         "path": "server/yacht_rules.mjs",
@@ -893,7 +893,7 @@
     ]
   },
   "build": {
-    "snapshotId": "sha256:cb34f3a466887626b0f3442ff798525ab46540bb4404a4e48fdcd6a701bd53a1",
+    "snapshotId": "sha256:654ab747561a2cec36bbcd37a5da99064ecbfe51ae07823a5b3f60f88f3dd098",
     "toolchain": {
       "engineVersion": "4.7.2.stable.official.ed1daf0bf",
       "engineDigest": "sha256:3fcb80f4fe794e3859360eb641d8c41d8ffe2c2e54ba1981e55a76851d5ed1f4",
@@ -906,19 +906,19 @@
     "profile": "release",
     "export": {
       "profile": "release",
-      "snapshotId": "sha256:cb34f3a466887626b0f3442ff798525ab46540bb4404a4e48fdcd6a701bd53a1",
+      "snapshotId": "sha256:654ab747561a2cec36bbcd37a5da99064ecbfe51ae07823a5b3f60f88f3dd098",
       "files": {
         "THIRD_PARTY_NOTICES.txt": "sha256:319a81a8f05d4c5950482b0f9f45683553eb8fe5e0e8d8cf9f7a74930fed4537",
         "index.audio.position.worklet.js": "sha256:be33985bc7160d6bf9646f259cd86b259cd67b02ccb297ee5c44f8ac84327bc8",
         "index.audio.worklet.js": "sha256:5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3",
-        "index.html": "sha256:10bf85ffbb01157992cbff71352eb92ef48e9782e31acb0f2295e0f007958167",
+        "index.html": "sha256:aa2ceedeb9141a4563c96ed1fce47e5e4c86bc20d2b0ca70c4852869cf71894c",
         "index.js": "sha256:cb28c2d8ffd8981888823f1b6d98cdec4e3e11adf209ad556c22878e6d51c63a",
-        "index.pck": "sha256:4bfb9c42201f056b660ce95f3f4eb2c82f1e5dd69d9a426da061ea77fa7bc875",
+        "index.pck": "sha256:24a736a20ea93d94f858c6a4b37338aeb314a526d31fe335412ce9cd4a971467",
         "index.png": "sha256:3cb4495c0b98dfbe4b663cbf2b6836473572339beb66d902367893162a70be0e",
         "index.wasm": "sha256:fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0",
         "open-source-licenses.html": "sha256:39565538ecd1d5b8dde77900e209919316e61fb652a048d8c0ab5c0c8778d560"
       },
-      "digest": "sha256:f49b2c0223fefcb723281df091e8c3c85fc1114e410daae2c044d33832734878"
+      "digest": "sha256:26fb306763a67684759b6acd0f9765d2f5efbd507969e8500e54d3e86092d1bc"
     }
   },
   "artifacts": {
@@ -927,8 +927,8 @@
       "sha256": "sha256:fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0"
     },
     "pck": {
-      "path": "/manus-storage/public/game/sha256/4bfb9c42201f056b660ce95f3f4eb2c82f1e5dd69d9a426da061ea77fa7bc875.pck",
-      "sha256": "sha256:4bfb9c42201f056b660ce95f3f4eb2c82f1e5dd69d9a426da061ea77fa7bc875"
+      "path": "/manus-storage/public/game/sha256/24a736a20ea93d94f858c6a4b37338aeb314a526d31fe335412ce9cd4a971467.pck",
+      "sha256": "sha256:24a736a20ea93d94f858c6a4b37338aeb314a526d31fe335412ce9cd4a971467"
     }
   },
   "files": {
@@ -936,7 +936,7 @@
     "game-sharing.json": "sha256:e57b75d8f87dac3b163129838b85981d044fba56ec14fe4c335941665f9bc10b",
     "index.audio.position.worklet.js": "sha256:be33985bc7160d6bf9646f259cd86b259cd67b02ccb297ee5c44f8ac84327bc8",
     "index.audio.worklet.js": "sha256:5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3",
-    "index.html": "sha256:b194820379d1de2b341d7a9a232fe509d875271acd6967c93c1a591093fa3b7e",
+    "index.html": "sha256:4055131f4769ccdd2834380665c682eeeaa8cc27adc002b7bc0367101b5ff616",
     "index.js": "sha256:cb28c2d8ffd8981888823f1b6d98cdec4e3e11adf209ad556c22878e6d51c63a",
     "index.png": "sha256:3cb4495c0b98dfbe4b663cbf2b6836473572339beb66d902367893162a70be0e",
     "multiplayer/bootstrap.json": "sha256:efbf4fa970c4ef26451609b1f059cac4bb1494635fffec11a63019d1d62dc520",

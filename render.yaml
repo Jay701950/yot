@@ -2,7 +2,7 @@ services:
   - type: web
     name: yacht-dice-online
     runtime: node
-    buildCommand: cd server && corepack enable && pnpm install --prod --frozen-lockfile
+    buildCommand: cd server && corepack pnpm install --prod --frozen-lockfile
     startCommand: node server/authoritative_server.mjs
     healthCheckPath: /healthz
     envVars:

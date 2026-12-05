@@ -7,7 +7,7 @@ signal text_received(text: String)
 
 enum State { STOPPED, DISCOVERING, CONNECTING, OPEN, CLOSING, RETRY_WAIT, UNAVAILABLE }
 
-const MAX_MESSAGE_BYTES := 4096
+const MAX_MESSAGE_BYTES := 16384
 const DISCOVERY_SCRIPT := """
 (() => {
     const page = new URL(location.href);

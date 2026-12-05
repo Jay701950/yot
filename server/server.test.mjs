@@ -27,8 +27,10 @@ async function startServer() {
   return { child, url: `ws://127.0.0.1:${ready.port}/ws`, port: ready.port };
 }
 
-async function connect(url, room) {
-  const ws = new WebSocket(`${url}?room=${room}`);
+async function connect(url, room, maxPlayers = null) {
+	const params = new URLSearchParams({ room });
+	if (maxPlayers !== null) params.set('max_players', String(maxPlayers));
+	const ws = new WebSocket(`${url}?${params}`);
   const messages = [];
   const waiters = new Set();
   ws.on('error', () => {});
@@ -112,4 +114,23 @@ test('2–4 player room synchronizes turns, keeps held dice, checks score author
     assert.equal((await bootstrap.json()).build, 'yacht-dice-online-v1');
     assert.ok(idle.seq > 0);
   } finally { closeAll(child, clients); await once(child, 'exit'); }
+});
+
+test('room capacity can be configured through 15 seats and overflow joins as spectator', { timeout: 20000 }, async () => {
+	const { child, url } = await startServer();
+	const clients = [];
+	const open = async (room, maxPlayers = null) => { const client = await connect(url, room, maxPlayers); clients.push(client); return client; };
+	try {
+		const players = [];
+		for (let seat = 1; seat <= 15; seat += 1) {
+			players.push(await open('FIFTEEN', 15));
+			assert.equal(players.at(-1).messages[0].role, `p${seat}`);
+		}
+		const full = await players[14].wait(packet => packet.type === 'state' && packet.players.length === 15 && packet.players.every(player => player.connected));
+		assert.equal(full.players.length, 15);
+		const overflow = await open('FIFTEEN', 15);
+		assert.equal(overflow.messages[0].role, 'spectator');
+		const afterOverflow = await overflow.wait(packet => packet.type === 'state' && packet.players.length === 15);
+		assert.equal(afterOverflow.players.length, 15);
+	} finally { closeAll(child, clients); await once(child, 'exit'); }
 });
