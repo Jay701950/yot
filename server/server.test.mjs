@@ -71,6 +71,8 @@ test('scorecard covers standard Yacht Dice categories and totals', () => {
   assert.equal(scoreCategory([4, 4, 4, 4, 4], 'chance'), 20);
   assert.equal(scoreCategory([1, 2, 3], 'chance'), null);
   assert.equal(totalScore({ ones: 2, yacht: 50 }), 52);
+  assert.equal(totalScore({ ones: 1, twos: 4, threes: 9, fours: 16, fives: 14, sixes: 18 }), 62);
+  assert.equal(totalScore({ ones: 1, twos: 4, threes: 9, fours: 16, fives: 15, sixes: 18 }), 98);
 });
 
 test('2–4 player room synchronizes turns, keeps held dice, checks score authority and isolates rooms', { timeout: 20000 }, async () => {

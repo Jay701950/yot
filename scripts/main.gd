@@ -6,11 +6,20 @@ const Rules := preload("res://scripts/game/yacht_rules.gd")
 const DieButton := preload("res://scripts/ui/yacht_die.gd")
 
 const CATEGORY_LABELS := {
-	"ones": "1의 합", "twos": "2의 합", "threes": "3의 합", "fours": "4의 합", "fives": "5의 합", "sixes": "6의 합",
-		"three_kind": "같은 눈 3개", "four_kind": "같은 눈 4개", "full_house": "풀하우스",
-		"small_straight": "스몰 스트레이트", "large_straight": "라지 스트레이트", "yacht": "요트", "chance": "찬스",
+	"ones": "1의 눈", "twos": "2의 눈", "threes": "3의 눈", "fours": "4의 눈", "fives": "5의 눈", "sixes": "6의 눈",
+	"three_kind": "같은 눈 3개", "four_kind": "같은 눈 4개", "full_house": "풀하우스",
+	"small_straight": "작은 스트레이트", "large_straight": "큰 스트레이트", "yacht": "요트", "chance": "찬스",
+}
+const CATEGORY_RULES := {
+	"ones": "1이 나온 눈의 합", "twos": "2가 나온 눈의 합", "threes": "3이 나온 눈의 합",
+	"fours": "4가 나온 눈의 합", "fives": "5가 나온 눈의 합", "sixes": "6이 나온 눈의 합",
+	"three_kind": "같은 눈 3개 이상 · 주사위 5개 합", "four_kind": "같은 눈 4개 이상 · 주사위 5개 합",
+	"full_house": "같은 눈 3개와 2개 · 25점", "small_straight": "연속된 눈 4개 이상 · 30점",
+	"large_straight": "연속된 눈 5개 · 40점", "yacht": "주사위 5개 모두 같은 눈 · 50점",
+	"chance": "주사위 5개 눈의 합",
 }
 const CATEGORY_ORDER := ["ones", "twos", "threes", "fours", "fives", "sixes", "three_kind", "four_kind", "full_house", "small_straight", "large_straight", "yacht", "chance"]
+const UPPER_CATEGORIES := ["ones", "twos", "threes", "fours", "fives", "sixes"]
 const COLORS := {"ink": Color("10231c"), "felt": Color("17382b"), "cream": Color("fff2d7"), "amber": Color("edb85e"), "mint": Color("8dd4a7"), "muted": Color("c5cbbf"), "red": Color("e17a70")}
 const FONT_BODY := "res://assets/template/fonts/ui_medium.tres"
 const FONT_BOLD := "res://assets/template/fonts/ui_bold.tres"
@@ -40,7 +49,7 @@ var _start_button: Button
 var _score_grid: GridContainer
 var _roll_count_label: Label
 var _error_label: Label
-var _name := "항해사"
+var _name := ""
 
 func _ready() -> void:
 	add_child(_connection)
@@ -223,9 +232,9 @@ func _build_game_view() -> void:
 	_dice_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	_dice_row.add_theme_constant_override("separation", 14)
 	dice_body.add_child(_dice_row)
-	for index in 5:
-		var die: Button = DieButton.new()
-		die.set_face(1)
+		for index in 5:
+			var die: Button = DieButton.new()
+			die.set_face(0)
 		die.pressed.connect(_toggle_hold.bind(index))
 		_dice.append(die)
 		_dice_row.add_child(die)
@@ -387,7 +396,7 @@ func _handle_packet(text: String) -> void:
 		_state = message
 		_last_seq = int(message.seq)
 		_connection.confirm_activity()
-		if int(_state.rolls_used) > previous_roll_count and str(_state.current_turn) == _role:
+		if int(_state.rolls_used) > previous_roll_count and str(_state.phase) == "playing":
 			_animate_roll(_state.held, _state.dice)
 		else:
 			_render_state()
@@ -430,22 +439,45 @@ func _score(category: String) -> void:
 
 func _animate_roll(held: Array, result: Array) -> void:
 	_rolling = true
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	var start_positions: Array[Vector2] = []
+	var final_tween: Tween
 	for index in 5:
 		var die := _dice[index] as DieButton
 		die.pivot_offset = die.size / 2.0
-		if not bool(held[index]):
-			die.rotation = 0.0
-			die.scale = Vector2.ONE
-	var tween := create_tween().set_parallel(true)
+		start_positions.append(die.position)
+		if bool(held[index]):
+			continue
+		die.rotation = 0.0
+		die.scale = Vector2.ONE
+		die.z_index = 1
+		var direction := -1.0 if rng.randf() < 0.5 else 1.0
+		var lift_position := die.position + Vector2(rng.randf_range(-5.0, 5.0), -20.0)
+		var landing_position := die.position + Vector2(rng.randf_range(-3.0, 3.0), 4.0)
+		var roll_tween := create_tween()
+		roll_tween.tween_interval(float(index) * 0.035)
+		roll_tween.tween_property(die, "position", lift_position, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		roll_tween.parallel().tween_property(die, "rotation", TAU * direction * 3.2, 0.54).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		roll_tween.parallel().tween_property(die, "scale", Vector2(1.12, 0.86), 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		for tumble in 5:
+			roll_tween.parallel().tween_callback(Callable(die, "set_face").bind(rng.randi_range(1, 6))).set_delay(0.09 * float(tumble + 1))
+		roll_tween.chain().tween_property(die, "position", landing_position, 0.18).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+		roll_tween.parallel().tween_property(die, "rotation", TAU * direction * 3.0, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		roll_tween.parallel().tween_property(die, "scale", Vector2(0.95, 1.07), 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		roll_tween.chain().tween_property(die, "position", start_positions[index], 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		roll_tween.parallel().tween_property(die, "rotation", 0.0, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		roll_tween.parallel().tween_property(die, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		final_tween = roll_tween
+	if final_tween != null:
+		await final_tween.finished
 	for index in 5:
-		if not bool(held[index]):
-			tween.tween_property(_dice[index], "rotation", TAU * 1.5, 0.48).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-			tween.tween_property(_dice[index], "scale", Vector2(1.12, 1.12), 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	await tween.finished
-	for index in 5:
-		(_dice[index] as DieButton).rotation = 0.0
-		(_dice[index] as DieButton).scale = Vector2.ONE
-		(_dice[index] as DieButton).set_face(maxi(1, int(result[index])))
+		var die := _dice[index] as DieButton
+		die.position = start_positions[index]
+		die.rotation = 0.0
+		die.scale = Vector2.ONE
+		die.z_index = 0
+		die.set_face(maxi(1, int(result[index])))
 	_rolling = false
 	_render_state()
 
@@ -513,24 +545,27 @@ func _rebuild_player_row(players: Array) -> void:
 		_player_row.add_child(panel)
 
 func _update_dice() -> void:
+	if _rolling:
+		return
 	var values: Array = _state.get("dice", [0, 0, 0, 0, 0])
 	var held: Array = _state.get("held", [false, false, false, false, false])
-	var active := str(_state.get("phase", "")) == "playing" and str(_state.get("current_turn", "")) == _role and int(_state.get("rolls_used", 0)) > 0 and int(_state.get("rolls_used", 0)) < 3
+	var rolled := str(_state.get("phase", "")) == "playing" and int(_state.get("rolls_used", 0)) > 0
+	var active := rolled and str(_state.get("current_turn", "")) == _role and int(_state.get("rolls_used", 0)) < 3
 	for index in 5:
-			(_dice[index] as DieButton).set_face(maxi(1, int(values[index])))
-			(_dice[index] as DieButton).set_held(bool(held[index]))
-			_dice[index].disabled = not active or _rolling
+		(_dice[index] as DieButton).set_face(maxi(0, int(values[index])) if rolled else 0)
+		(_dice[index] as DieButton).set_held(bool(held[index]))
+		_dice[index].disabled = not active or _rolling
 
 func _rebuild_scorecard(players: Array, phase: String, current: String, rolls: int) -> void:
 	_score_grid.columns = maxi(2, players.size() + 1)
 	for child in _score_grid.get_children():
 		_score_grid.remove_child(child)
 		child.queue_free()
-	_add_cell("항목", true)
+	_add_cell("족보 · 점수 방법", true)
 	for player in players:
 		_add_cell(str(player.get("name", "플레이어")), true)
 	for category in CATEGORY_ORDER:
-		_add_cell(CATEGORY_LABELS[category], false)
+		_add_category_cell(category)
 		for player in players:
 			var scores: Dictionary = player.get("scores", {})
 			if scores.has(category):
@@ -544,9 +579,36 @@ func _rebuild_scorecard(players: Array, phase: String, current: String, rolls: i
 				_score_grid.add_child(button)
 			else:
 				_add_cell("—", false)
+		if category == "sixes":
+			_add_rule_cell("상단 보너스", "상단 6개 합이 63점 이상이면 +35점")
+			for player in players:
+				var bonus := 35 if _upper_section_sum(player.get("scores", {})) >= 63 else 0
+				_add_cell("+%d점" % bonus if bonus > 0 else "—", false, str(player.get("id", "")) == _role and bonus > 0)
 	_add_cell("합계", true)
 	for player in players:
 		_add_cell("%d점" % int(player.get("total", 0)), true)
+
+func _add_category_cell(category: String) -> void:
+	_add_rule_cell(str(CATEGORY_LABELS[category]), str(CATEGORY_RULES[category]))
+
+func _add_rule_cell(title: String, description: String) -> void:
+	var cell := VBoxContainer.new()
+	cell.custom_minimum_size = Vector2(112, 46)
+	cell.add_theme_constant_override("separation", 0)
+	cell.tooltip_text = "%s: %s" % [title, description]
+	var title_label := _label(title, 12, COLORS.amber, FONT_BOLD)
+	title_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	cell.add_child(title_label)
+	var rule_label := _label(description, 9, COLORS.muted)
+	rule_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	cell.add_child(rule_label)
+	_score_grid.add_child(cell)
+
+func _upper_section_sum(scores: Dictionary) -> int:
+	var total := 0
+	for category in UPPER_CATEGORIES:
+		total += int(scores.get(category, 0))
+	return total
 
 func _add_cell(value: String, header: bool, highlight: bool = false) -> void:
 	var label := _label(value, 12 if not header else 12, COLORS.amber if header or highlight else COLORS.cream, FONT_BOLD if header else FONT_BODY)
@@ -622,7 +684,7 @@ func _clean_room(value: String) -> String:
 
 func _clean_name(value: String) -> String:
 	var result := value.strip_edges().replace("\n", " ").replace("\r", " ")
-	return result.left(16) if not result.is_empty() else "항해사"
+	return result.left(16) if not result.is_empty() else "플레이어"
 
 func _load_resume_token(endpoint: String) -> String:
 	if not OS.has_feature("web"):

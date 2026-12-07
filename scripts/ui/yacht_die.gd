@@ -1,6 +1,6 @@
 extends Button
 
-var face := 1
+var face := 0
 var held := false
 
 const PIPS := {
@@ -20,13 +20,13 @@ func _ready() -> void:
 	queue_redraw()
 
 func set_face(value: int) -> void:
-	face = clampi(value, 1, 6)
-	tooltip_text = "주사위 %d%s" % [face, " · 고정" if held else ""]
+	face = clampi(value, 0, 6)
+	tooltip_text = "주사위 %s%s" % ["?" if face == 0 else str(face), " · 고정" if held else ""]
 	queue_redraw()
 
 func set_held(value: bool) -> void:
 	held = value
-	tooltip_text = "주사위 %d%s" % [face, " · 고정" if held else ""]
+	tooltip_text = "주사위 %s%s" % ["?" if face == 0 else str(face), " · 고정" if held else ""]
 	queue_redraw()
 
 func _draw() -> void:
@@ -37,12 +37,19 @@ func _draw() -> void:
 	card.set_border_width_all(3 if held else 1)
 	card.set_corner_radius_all(14)
 	card.shadow_color = Color(0.02, 0.04, 0.025, 0.38)
-	card.shadow_size = 8
-	card.shadow_offset = Vector2(0, 4)
-	card.draw(get_canvas_item(), rect.grow(-2.0))
+	card.shadow_size = 12 if held else 8
+	card.shadow_offset = Vector2(0, 8 if held else 4)
+	var lift := Vector2(0, -6 if held else 0)
+	card.draw(get_canvas_item(), rect.grow(-2.0).translated(lift))
+	if face == 0:
+		var font := get_theme_default_font()
+		var font_size := 40
+		var question_width := font.get_string_size("?", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+		draw_string(font, Vector2((size.x - question_width) * 0.5, size.y * 0.68) + lift, "?", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color("718071"))
+		return
 	var pip_color := Color("263b2d")
 	var pip_radius := minf(size.x, size.y) * 0.055
 	for position: Vector2 in PIPS[face]:
-		draw_circle(Vector2(size.x * position.x, size.y * position.y), pip_radius, pip_color)
+		draw_circle(Vector2(size.x * position.x, size.y * position.y) + lift, pip_radius, pip_color)
 	if held:
-		draw_circle(Vector2(size.x * 0.5, size.y - 6.0), 4.0, Color("71c99b"))
+		draw_circle(Vector2(size.x * 0.5, size.y - 6.0) + lift, 4.0, Color("71c99b"))

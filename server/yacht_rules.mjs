@@ -2,6 +2,7 @@ export const CATEGORIES = [
   'ones', 'twos', 'threes', 'fours', 'fives', 'sixes',
   'three_kind', 'four_kind', 'full_house', 'small_straight', 'large_straight', 'yacht', 'chance',
 ];
+const UPPER_CATEGORIES = ['ones', 'twos', 'threes', 'fours', 'fives', 'sixes'];
 
 export function scoreCategory(dice, category) {
   if (!Array.isArray(dice) || dice.length !== 5 || dice.some(value => !Number.isInteger(value) || value < 1 || value > 6)) return null;
@@ -29,5 +30,7 @@ export function scoreCategory(dice, category) {
 }
 
 export function totalScore(scores) {
-  return CATEGORIES.reduce((total, category) => total + (Number.isInteger(scores?.[category]) ? scores[category] : 0), 0);
+  const subtotal = CATEGORIES.reduce((total, category) => total + (Number.isInteger(scores?.[category]) ? scores[category] : 0), 0);
+  const upperSubtotal = UPPER_CATEGORIES.reduce((total, category) => total + (Number.isInteger(scores?.[category]) ? scores[category] : 0), 0);
+  return subtotal + (upperSubtotal >= 63 ? 35 : 0);
 }
