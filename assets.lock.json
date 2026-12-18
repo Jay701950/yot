@@ -21,9 +21,9 @@
   "bundles": {},
   "assets": {
     "assets/fonts/NotoSansKR-Hangul.woff2": {
-      "path": "/manus-storage/public/game/sha256/dfbb74c46a05c41f3dd92fa488ab964cd534e68aa82b825498165fcd853fca7e.woff2",
-      "sha256": "sha256:dfbb74c46a05c41f3dd92fa488ab964cd534e68aa82b825498165fcd853fca7e",
-      "size": 1209604,
+      "path": "/manus-storage/public/game/sha256/799a3b67cc112d454718d85d8e8ac6bd85d76e59fa6ba4c9e668e38071c6af8c.woff2",
+      "sha256": "sha256:799a3b67cc112d454718d85d8e8ac6bd85d76e59fa6ba4c9e668e38071c6af8c",
+      "size": 1247048,
       "assetType": "font",
       "groupId": "fonts",
       "used": true
@@ -37,25 +37,25 @@
       "used": false
     },
     "assets/game/tabletop-bg.png": {
-      "path": "/manus-storage/public/game/sha256/492f19812cdc92772bb9a2fa2967261be2a8f0c38a879397354d9b9d703c2ace.png",
-      "sha256": "sha256:492f19812cdc92772bb9a2fa2967261be2a8f0c38a879397354d9b9d703c2ace",
-      "size": 5236988,
+      "path": "/manus-storage/public/game/sha256/81045a2c364c8e88d2e517da785955b1cc654c77edc480798e87c290a8ef43a2.png",
+      "sha256": "sha256:81045a2c364c8e88d2e517da785955b1cc654c77edc480798e87c290a8ef43a2",
+      "size": 7246658,
       "assetType": "image",
       "groupId": "game",
       "used": true
     },
     "assets/share/favicon.png": {
-      "path": "/manus-storage/public/game/sha256/853ffee804f363fa54526cabc06f2cbb1ae3e675b19905810aefc8ad7f40fe44.png",
-      "sha256": "sha256:853ffee804f363fa54526cabc06f2cbb1ae3e675b19905810aefc8ad7f40fe44",
-      "size": 1201,
+      "path": "/manus-storage/public/game/sha256/40902fed8243f711cf7a2a5d555b4ac3ba9c1a6ec052176d1f9d816a2ab0dbc4.png",
+      "sha256": "sha256:40902fed8243f711cf7a2a5d555b4ac3ba9c1a6ec052176d1f9d816a2ab0dbc4",
+      "size": 66997,
       "assetType": "image",
       "groupId": "share",
       "used": true
     },
     "assets/share/og.png": {
-      "path": "/manus-storage/public/game/sha256/971617618f5544a7a8902d614cfa488a9810a4cf9efeea0148b6cd00b428f85f.png",
-      "sha256": "sha256:971617618f5544a7a8902d614cfa488a9810a4cf9efeea0148b6cd00b428f85f",
-      "size": 4573190,
+      "path": "/manus-storage/public/game/sha256/0ba4ac87dd40085dd76771c3b3baa27148967098abf47492982187f48ee5516f.png",
+      "sha256": "sha256:0ba4ac87dd40085dd76771c3b3baa27148967098abf47492982187f48ee5516f",
+      "size": 6618965,
       "assetType": "image",
       "groupId": "share",
       "used": true

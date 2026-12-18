@@ -40,7 +40,7 @@ func _draw() -> void:
 	card.shadow_size = 12 if held else 8
 	card.shadow_offset = Vector2(0, 8 if held else 4)
 	var lift := Vector2(0, -6 if held else 0)
-	card.draw(get_canvas_item(), rect.grow(-2.0).translated(lift))
+	card.draw(get_canvas_item(), Rect2(rect.position + lift, rect.size).grow(-2.0))
 	if face == 0:
 		var font := get_theme_default_font()
 		var font_size := 40

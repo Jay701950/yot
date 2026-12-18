@@ -232,9 +232,9 @@ func _build_game_view() -> void:
 	_dice_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	_dice_row.add_theme_constant_override("separation", 14)
 	dice_body.add_child(_dice_row)
-		for index in 5:
-			var die: Button = DieButton.new()
-			die.set_face(0)
+	for index in 5:
+		var die: Button = DieButton.new()
+		die.set_face(0)
 		die.pressed.connect(_toggle_hold.bind(index))
 		_dice.append(die)
 		_dice_row.add_child(die)

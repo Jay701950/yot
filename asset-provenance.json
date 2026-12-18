@@ -2,22 +2,37 @@
   "assets": {
     "assets/fonts/NotoSansKR-Hangul.woff2": {
       "declaredUseEvidence": [],
-      "generator": {},
+      "generator": {
+        "tool": "fontTools",
+        "version": "4.60.1",
+        "compression": "Brotli 1.2.0"
+      },
       "inputs": [],
-      "license": {},
-      "origin": "unknown",
+      "license": {
+        "id": "OFL-1.1",
+        "notice": "assets/fonts/NotoSansKR-OFL.txt",
+        "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanskr/OFL.txt"
+      },
+      "origin": "derivative",
       "referenceEvidence": [
         "assets/fonts/noto_sans_kr_bold.tres",
         "assets/fonts/noto_sans_kr_medium.tres",
         "assets/fonts/noto_sans_kr_regular.tres"
       ],
       "regions": [],
-      "sha256": "sha256:dfbb74c46a05c41f3dd92fa488ab964cd534e68aa82b825498165fcd853fca7e",
+      "sha256": "sha256:799a3b67cc112d454718d85d8e8ac6bd85d76e59fa6ba4c9e668e38071c6af8c",
       "shipped": null,
-      "size": 1209604,
-      "source": {},
+      "size": 1247048,
+      "source": {
+        "name": "Noto Sans KR variable TTF",
+        "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanskr/NotoSansKR%5Bwght%5D.ttf",
+        "sha256": "sha256:194018e6b2b293a7964f037b25c0249ce1418bc9ab3c971060a03aa57861e252",
+        "size": 10414588
+      },
       "status": "present",
-      "transformations": [],
+      "transformations": [
+        "WOFF2 subset: Latin and punctuation, source-supported Hangul Jamo, and all 11,172 modern precomposed Hangul syllables."
+      ],
       "useEvidence": [
         "assets/fonts/noto_sans_kr_bold.tres",
         "assets/fonts/noto_sans_kr_medium.tres",
@@ -46,18 +61,22 @@
     },
     "assets/game/tabletop-bg.png": {
       "declaredUseEvidence": [],
-      "generator": {},
+      "generator": {
+        "tool": "Manus image generation"
+      },
       "inputs": [],
       "license": {},
-      "origin": "unknown",
+      "origin": "ai",
       "referenceEvidence": [
         "scripts/main.gd"
       ],
       "regions": [],
-      "sha256": "sha256:492f19812cdc92772bb9a2fa2967261be2a8f0c38a879397354d9b9d703c2ace",
+      "sha256": "sha256:81045a2c364c8e88d2e517da785955b1cc654c77edc480798e87c290a8ef43a2",
       "shipped": null,
-      "size": 5236988,
-      "source": {},
+      "size": 7246658,
+      "source": {
+        "method": "AI-generated; no third-party image source"
+      },
       "status": "present",
       "transformations": [],
       "useEvidence": [
@@ -68,21 +87,32 @@
     },
     "assets/share/favicon.png": {
       "declaredUseEvidence": [],
-      "generator": {},
-      "inputs": [],
+      "generator": {
+        "tool": "Pillow",
+        "version": "13.0.0"
+      },
+      "inputs": [
+        "AI-generated transparent 1920x1920 PNG"
+      ],
       "license": {},
-      "origin": "unknown",
+      "origin": "derivative",
       "referenceEvidence": [
         "game-sharing.json",
         "project.godot"
       ],
       "regions": [],
-      "sha256": "sha256:853ffee804f363fa54526cabc06f2cbb1ae3e675b19905810aefc8ad7f40fe44",
+      "sha256": "sha256:40902fed8243f711cf7a2a5d555b4ac3ba9c1a6ec052176d1f9d816a2ab0dbc4",
       "shipped": null,
-      "size": 1201,
-      "source": {},
+      "size": 66997,
+      "source": {
+        "method": "AI-generated source resized with transparency preserved",
+        "originalSha256": "sha256:7b7b61799df30238320cf066c9a23f8b0f1db6eaca1f04befa8902efb53a2bac",
+        "originalSize": 1589249
+      },
       "status": "present",
-      "transformations": [],
+      "transformations": [
+        "Downscaled to 512x512 RGBA with Pillow 13.0.0; alpha channel preserved."
+      ],
       "useEvidence": [
         "game-sharing.json",
         "project.godot"
@@ -92,18 +122,22 @@
     },
     "assets/share/og.png": {
       "declaredUseEvidence": [],
-      "generator": {},
+      "generator": {
+        "tool": "Manus image generation"
+      },
       "inputs": [],
       "license": {},
-      "origin": "unknown",
+      "origin": "ai",
       "referenceEvidence": [
         "game-sharing.json"
       ],
       "regions": [],
-      "sha256": "sha256:971617618f5544a7a8902d614cfa488a9810a4cf9efeea0148b6cd00b428f85f",
+      "sha256": "sha256:0ba4ac87dd40085dd76771c3b3baa27148967098abf47492982187f48ee5516f",
       "shipped": null,
-      "size": 4573190,
-      "source": {},
+      "size": 6618965,
+      "source": {
+        "method": "AI-generated; no third-party image source"
+      },
       "status": "present",
       "transformations": [],
       "useEvidence": [
@@ -310,9 +344,9 @@
       }
     },
     "derivatives": {
-      "retained": 0,
+      "retained": 2,
       "shipped": null,
-      "used": 0
+      "used": 2
     },
     "exportedHostMedia": null,
     "files": {
@@ -323,9 +357,9 @@
     },
     "origins": {
       "ai": {
-        "retained": 0,
+        "retained": 2,
         "shipped": null,
-        "used": 0
+        "used": 2
       },
       "catalog": {
         "retained": 0,
@@ -333,9 +367,9 @@
         "used": 0
       },
       "derivative": {
-        "retained": 0,
+        "retained": 2,
         "shipped": null,
-        "used": 0
+        "used": 2
       },
       "external": {
         "retained": 1,
@@ -353,9 +387,9 @@
         "used": 1
       },
       "unknown": {
-        "retained": 10,
+        "retained": 6,
         "shipped": null,
-        "used": 6
+        "used": 2
       }
     },
     "packs": {
